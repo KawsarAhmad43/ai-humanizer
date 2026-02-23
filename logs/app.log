@@ -1920,3 +1920,93 @@ Let’s be real – a slow WordPress site is a dead site. In 2025, people expect
 2026-02-23 08:11:31.705 | INFO     | app.lifecycle:lifespan:17 - Application shutdown: Cleaning up resources...
 2026-02-23 08:12:07.978 | INFO     | infrastructure.vector_store:_ensure_collection:24 - Connected to Qdrant collection: human_style_chunks (dim=1536)
 2026-02-23 08:12:11.614 | INFO     | app.lifecycle:lifespan:10 - Application startup: Initializing services...
+2026-02-23 08:46:44.694 | INFO     | app.lifecycle:lifespan:17 - Application shutdown: Cleaning up resources...
+2026-02-23 14:48:34.300 | INFO     | infrastructure.vector_store:_ensure_collection:26 - Collection human_style_chunks not found. Creating...
+2026-02-23 14:48:52.835 | INFO     | utils.readability_optimizer:optimize_readability:55 - Current Flesch-Kincaid Grade Level: 9.63
+2026-02-23 14:49:18.129 | INFO     | utils.readability_optimizer:optimize_readability:55 - Current Flesch-Kincaid Grade Level: 9.08
+2026-02-23 08:50:56.946 | INFO     | infrastructure.vector_store:_ensure_collection:24 - Connected to Qdrant collection: human_style_chunks (dim=1536)
+2026-02-23 08:51:00.174 | INFO     | app.lifecycle:lifespan:10 - Application startup: Initializing services...
+2026-02-23 08:51:25.294 | INFO     | api.routes:humanize_text:14 - Received humanize request. Text length: 1962
+2026-02-23 08:51:25.294 | INFO     | services.orchestrator.orchestrator:humanize:19 - Starting humanization pipeline...
+2026-02-23 08:51:25.296 | INFO     | models.vector.encoder:_load_if_needed:22 - Loading embedding model from /home/aiteam/Desktop/all_downloaded_models/gme-Qwen2-VL-2B-Instruct/ on cpu...
+2026-02-23 08:51:25.296 | INFO     | models.vector.encoder:_load_standalone:61 - Loading Standalone Qwen2-VL Model on CPU...
+2026-02-23 08:51:26.144 | INFO     | models.vector.encoder:_load_if_needed:32 - Local Embedding Model loaded successfully on CPU.
+2026-02-23 08:51:31.454 | INFO     | services.rewriter.rewriter:rewrite_parallel:94 - Rewriting text with tone: Casual
+2026-02-23 08:51:31.462 | INFO     | services.rewriter.rewriter:rewrite_parallel:101 - Split text into 2 chunks.
+2026-02-23 08:51:31.463 | INFO     | models.client:_load_if_needed:24 - Loading LLM from /home/aiteam/Desktop/all_downloaded_models/gemma-3-4b-it/ on cuda...
+2026-02-23 08:51:40.325 | INFO     | models.client:_load_if_needed:50 - LLM loaded successfully.
+2026-02-23 08:52:14.986 | INFO     | models.client:generate_batch:127 - Batch processed. First response length: 1958
+2026-02-23 08:52:14.987 | INFO     | models.client:generate_batch:129 - Response snippet: A slow website can definitely hurt your business – it might drive away visitors, impact sales, and affect how highly Google ranks you.  In 2025, peopl...
+2026-02-23 08:52:14.990 | INFO     | utils.readability_optimizer:optimize_readability:55 - Current Flesch-Kincaid Grade Level: 7.3
+2026-02-23 08:52:14.991 | WARNING  | services.orchestrator.orchestrator:humanize:59 - Length Alert: Output is 160.00%. Applying soft truncation to human limit (1.4x).
+2026-02-23 08:52:14.991 | INFO     | services.orchestrator.orchestrator:humanize:79 - Pipeline completed in 49.70s. WC: 315 -> 456 (144.76%) Score: 7.31
+2026-02-23 14:58:52.933 | INFO     | utils.readability_optimizer:optimize_readability:55 - Current Flesch-Kincaid Grade Level: 9.08
+2026-02-23 14:59:06.219 | INFO     | utils.readability_optimizer:optimize_readability:55 - Current Flesch-Kincaid Grade Level: 9.08
+2026-02-23 14:59:33.029 | INFO     | utils.readability_optimizer:optimize_readability:55 - Current Flesch-Kincaid Grade Level: 9.08
+2026-02-23 09:03:45.050 | INFO     | api.routes:humanize_text:14 - Received humanize request. Text length: 1962
+2026-02-23 09:03:45.051 | INFO     | services.orchestrator.orchestrator:humanize:19 - Starting humanization pipeline...
+2026-02-23 09:03:46.693 | INFO     | services.rewriter.rewriter:rewrite_parallel:94 - Rewriting text with tone: Casual
+2026-02-23 09:03:46.694 | INFO     | services.rewriter.rewriter:rewrite_parallel:101 - Split text into 2 chunks.
+2026-02-23 09:04:21.134 | INFO     | models.client:generate_batch:127 - Batch processed. First response length: 2158
+2026-02-23 09:04:21.134 | INFO     | models.client:generate_batch:129 - Response snippet: A slow website can definitely hurt your business – it might drive away visitors and affect how highly Google ranks you.  In 2025, people really *expec...
+2026-02-23 09:04:21.136 | INFO     | utils.readability_optimizer:optimize_readability:55 - Current Flesch-Kincaid Grade Level: 7.98
+2026-02-23 09:04:21.137 | WARNING  | services.orchestrator.orchestrator:humanize:59 - Length Alert: Output is 165.40%. Applying soft truncation to human limit (1.4x).
+2026-02-23 09:04:21.137 | INFO     | services.orchestrator.orchestrator:humanize:79 - Pipeline completed in 36.09s. WC: 315 -> 451 (143.17%) Score: 7.85
+2026-02-23 09:07:11.489 | INFO     | api.routes:humanize_text:14 - Received humanize request. Text length: 2180
+2026-02-23 09:07:11.490 | INFO     | services.orchestrator.orchestrator:humanize:19 - Starting humanization pipeline...
+2026-02-23 09:07:12.923 | INFO     | services.rewriter.rewriter:rewrite_parallel:94 - Rewriting text with tone: Natural
+2026-02-23 09:07:12.923 | INFO     | services.rewriter.rewriter:rewrite_parallel:101 - Split text into 2 chunks.
+2026-02-23 09:07:47.320 | INFO     | models.client:generate_batch:127 - Batch processed. First response length: 1926
+2026-02-23 09:07:47.320 | INFO     | models.client:generate_batch:129 - Response snippet: The ongoing discussion about whether the iPhone or Android is superior continues, but Apple really does set the standard for smartphones worldwide. Th...
+2026-02-23 09:07:47.322 | INFO     | utils.readability_optimizer:optimize_readability:55 - Current Flesch-Kincaid Grade Level: 9.57
+2026-02-23 09:07:47.323 | WARNING  | services.orchestrator.orchestrator:humanize:59 - Length Alert: Output is 151.42%. Applying soft truncation to human limit (1.4x).
+2026-02-23 09:07:47.323 | INFO     | services.orchestrator.orchestrator:humanize:79 - Pipeline completed in 35.83s. WC: 317 -> 452 (142.59%) Score: 8.44
+2026-02-23 15:09:32.044 | INFO     | utils.readability_optimizer:optimize_readability:55 - Current Flesch-Kincaid Grade Level: 7.21
+2026-02-23 15:10:29.897 | INFO     | utils.readability_optimizer:optimize_readability:55 - Current Flesch-Kincaid Grade Level: 7.13
+2026-02-23 09:11:51.861 | INFO     | api.routes:humanize_text:14 - Received humanize request. Text length: 1959
+2026-02-23 09:11:51.862 | INFO     | services.orchestrator.orchestrator:humanize:19 - Starting humanization pipeline...
+2026-02-23 09:11:53.418 | INFO     | services.rewriter.rewriter:rewrite_parallel:94 - Rewriting text with tone: Casual
+2026-02-23 09:11:53.418 | INFO     | services.rewriter.rewriter:rewrite_parallel:101 - Split text into 2 chunks.
+2026-02-23 09:12:27.910 | INFO     | models.client:generate_batch:127 - Batch processed. First response length: 2090
+2026-02-23 09:12:27.910 | INFO     | models.client:generate_batch:129 - Response snippet: A slow website can really hurt your business – it drives away visitors, impacts sales, and affects how highly Google ranks you.  In 2025, people expec...
+2026-02-23 09:12:27.912 | INFO     | utils.readability_optimizer:optimize_readability:55 - Current Flesch-Kincaid Grade Level: 8.13
+2026-02-23 09:12:27.912 | WARNING  | services.orchestrator.orchestrator:humanize:59 - Length Alert: Output is 176.43%. Applying soft truncation to human limit (1.4x).
+2026-02-23 09:12:27.913 | INFO     | services.orchestrator.orchestrator:humanize:79 - Pipeline completed in 36.05s. WC: 314 -> 448 (142.68%) Score: 6.87
+2026-02-23 09:22:19.747 | INFO     | api.routes:humanize_text:14 - Received humanize request. Text length: 1503
+2026-02-23 09:22:19.747 | INFO     | services.orchestrator.orchestrator:humanize:19 - Starting humanization pipeline...
+2026-02-23 09:22:20.754 | INFO     | services.rewriter.rewriter:rewrite_parallel:94 - Rewriting text with tone: Casual
+2026-02-23 09:22:20.754 | INFO     | services.rewriter.rewriter:rewrite_parallel:101 - Split text into 1 chunks.
+2026-02-23 09:22:48.586 | INFO     | models.client:generate_batch:127 - Batch processed. First response length: 1505
+2026-02-23 09:22:48.586 | INFO     | models.client:generate_batch:129 - Response snippet: Okay, let’s rewrite that passage. Here’s a version aiming for a casual, human voice:
+
+Social factors besides just where you live really affect how we ...
+2026-02-23 09:22:48.588 | INFO     | utils.readability_optimizer:optimize_readability:55 - Current Flesch-Kincaid Grade Level: 8.63
+2026-02-23 09:22:48.588 | INFO     | services.orchestrator.orchestrator:humanize:79 - Pipeline completed in 28.84s. WC: 218 -> 259 (118.81%) Score: 6.71
+2026-02-23 15:23:40.707 | INFO     | utils.readability_optimizer:optimize_readability:55 - Current Flesch-Kincaid Grade Level: 10.44
+2026-02-23 09:23:53.431 | INFO     | api.routes:humanize_text:14 - Received humanize request. Text length: 1503
+2026-02-23 09:23:53.432 | INFO     | services.orchestrator.orchestrator:humanize:19 - Starting humanization pipeline...
+2026-02-23 09:23:54.478 | INFO     | services.rewriter.rewriter:rewrite_parallel:94 - Rewriting text with tone: Casual
+2026-02-23 09:23:54.478 | INFO     | services.rewriter.rewriter:rewrite_parallel:101 - Split text into 1 chunks.
+2026-02-23 09:24:22.371 | INFO     | models.client:generate_batch:127 - Batch processed. First response length: 1505
+2026-02-23 09:24:22.371 | INFO     | models.client:generate_batch:129 - Response snippet: Okay, let’s rewrite that passage. Here’s a version aiming for a casual, human voice:
+
+Social factors really influence how we pronounce words, beyond j...
+2026-02-23 09:24:22.372 | INFO     | utils.readability_optimizer:optimize_readability:55 - Current Flesch-Kincaid Grade Level: 7.61
+2026-02-23 09:24:22.372 | INFO     | services.orchestrator.orchestrator:humanize:79 - Pipeline completed in 28.94s. WC: 218 -> 249 (114.22%) Score: 7.61
+2026-02-23 09:30:50.808 | INFO     | api.routes:humanize_text:14 - Received humanize request. Text length: 1959
+2026-02-23 09:30:50.808 | INFO     | services.orchestrator.orchestrator:humanize:19 - Starting humanization pipeline...
+2026-02-23 09:30:52.382 | INFO     | services.rewriter.rewriter:rewrite_parallel:94 - Rewriting text with tone: Casual
+2026-02-23 09:30:52.382 | INFO     | services.rewriter.rewriter:rewrite_parallel:101 - Split text into 2 chunks.
+2026-02-23 09:31:26.954 | INFO     | models.client:generate_batch:127 - Batch processed. First response length: 2027
+2026-02-23 09:31:26.954 | INFO     | models.client:generate_batch:129 - Response snippet: A slow website can really hurt your business – it can drive away visitors, lower sales, and affect how highly Google ranks you.  In 2025, people expec...
+2026-02-23 09:31:26.957 | INFO     | utils.readability_optimizer:optimize_readability:55 - Current Flesch-Kincaid Grade Level: 7.62
+2026-02-23 09:31:26.957 | WARNING  | services.orchestrator.orchestrator:humanize:59 - Length Alert: Output is 165.29%. Applying soft truncation to human limit (1.4x).
+2026-02-23 09:31:26.957 | INFO     | services.orchestrator.orchestrator:humanize:79 - Pipeline completed in 36.15s. WC: 314 -> 451 (143.63%) Score: 7.38
+2026-02-23 09:32:11.584 | INFO     | api.routes:humanize_text:14 - Received humanize request. Text length: 3735
+2026-02-23 09:32:11.584 | INFO     | services.orchestrator.orchestrator:humanize:19 - Starting humanization pipeline...
+2026-02-23 09:32:14.060 | INFO     | services.rewriter.rewriter:rewrite_parallel:94 - Rewriting text with tone: Casual
+2026-02-23 09:32:14.061 | INFO     | services.rewriter.rewriter:rewrite_parallel:101 - Split text into 3 chunks.
+2026-02-23 09:32:48.572 | INFO     | models.client:generate_batch:127 - Batch processed. First response length: 1374
+2026-02-23 09:32:48.572 | INFO     | models.client:generate_batch:129 - Response snippet: Let’s talk about the ‘r’ sound – specifically, how we pronounce it in different ways. When you hear words like “car,” “park,” or “fourth,” the “r” at ...
+2026-02-23 09:32:48.575 | INFO     | utils.readability_optimizer:optimize_readability:55 - Current Flesch-Kincaid Grade Level: 7.92
+2026-02-23 09:32:48.576 | INFO     | services.orchestrator.orchestrator:humanize:79 - Pipeline completed in 36.99s. WC: 546 -> 670 (122.71%) Score: 7.92

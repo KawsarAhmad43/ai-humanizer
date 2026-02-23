@@ -46,7 +46,7 @@ class ReadabilityOptimizer:
             count += 1
         return count
 
-    def optimize_readability(self, text: str, target_grade: float = 9.5) -> str:
+    def optimize_readability(self, text: str, target_grade: float = 7.5) -> str:
         """
         Adjusts text to target a specific readability grade.
         For now, this just reports the score and performs minor adjustments.
@@ -54,18 +54,39 @@ class ReadabilityOptimizer:
         current_grade = self.calculate_flesch_kincaid(text)
         logger.info(f"Current Flesch-Kincaid Grade Level: {current_grade}")
         
-        # Simple rule: If grade is too high (>12), split long sentences
-        if current_grade > 12.0:
-            logger.debug("Readability too complex. Splitting long sentences.")
+        # Aggressive rule: If grade is too high (>8), split sentences
+        if current_grade > 8.0:
+            logger.debug("Readability too complex. Aggressively splitting sentences.")
             sentences = re.split(r'([.!?]+)', text)
             new_sentences = []
+            safe_split_words = ["and", "but", "because", "so", "which"]
+            
             for i in range(0, len(sentences)-1, 2):
                 s = sentences[i]
                 p = sentences[i+1]
-                if len(s.split()) > 25:
-                    mid = len(s.split()) // 2
-                    words = s.split()
-                    new_sentences.append(" ".join(words[:mid]) + ". " + " ".join(words[mid:]).capitalize() + p)
+                words = s.split()
+                
+                if len(words) > 18:
+                    # Look for a logical split point in the middle
+                    start_idx = len(words) // 4
+                    end_idx = 3 * (len(words) // 4)
+                    
+                    split_point = -1
+                    for idx in range(start_idx, end_idx):
+                        # Split at comma or conjunction
+                        if ',' in words[idx] or words[idx].lower() in safe_split_words:
+                            split_point = idx
+                            break
+                    
+                    if split_point != -1:
+                        # Ensure we don't leave a trailing comma
+                        part1 = " ".join(words[:split_point+1]).rstrip(',')
+                        part2 = " ".join(words[split_point+1:])
+                        new_sentences.append(part1 + ". " + part2[0].upper() + part2[1:] + p)
+                    else:
+                        # Fallback to midpoint if no logical point found
+                        mid = len(words) // 2
+                        new_sentences.append(" ".join(words[:mid]) + ". " + " ".join(words[mid:]).capitalize() + p)
                 else:
                     new_sentences.append(s + p)
             text = " ".join(new_sentences)

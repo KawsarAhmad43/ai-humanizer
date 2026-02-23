@@ -15,18 +15,18 @@ class TestHumanizerLogic(unittest.TestCase):
 
     def test_transition_injection(self):
         text = "This is the first sentence. This is the second sentence. This is the third sentence."
-        # Transition injection is random, so we check if at least one academic transition appears
+        # Transition injection is random, so we check if at least one natural transition appears
         polished = self.polisher.polish(text)
-        has_transition = any(t in polished for t in self.polisher.academic_transitions)
+        has_transition = any(t in polished for t in self.polisher.natural_transitions)
         # Note: Random may miss, but with 3 sentences it should likely hit
         # self.assertTrue(has_transition) # Uncomment if random is deterministic or for debugging
 
-    def test_contraction_expansion(self):
+    def test_contractions_preserved(self):
         text = "Don't do it. It's a trap."
         polished = self.polisher.polish(text)
-        # Transition injection might change "It's a trap" -> "Specifically, it is a trap"
-        self.assertIn("do not", polished.lower())
-        self.assertIn("it is", polished.lower())
+        # Contractions should now be preserved, not expanded
+        self.assertIn("don't", polished.lower())
+        self.assertIn("it's", polished.lower())
 
     def test_readability_calculation(self):
         # Sample text with known complexity

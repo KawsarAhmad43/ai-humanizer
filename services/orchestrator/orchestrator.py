@@ -49,14 +49,18 @@ class OrchestratorService:
         for dash in dashes:
             final_text = final_text.replace(dash, ", ")
             
+        # Strip all asterisks and Markdown bolding
+        final_text = final_text.replace("*", "")
+        final_text = final_text.replace("_", "")
+            
         final_text = re.sub(r',\s*,', ',', final_text)
         final_text = re.sub(r'\s+,', ',', final_text)
         final_text = re.sub(r'\s+', ' ', final_text).strip()
         
-        # Length Guardrail: Max 140% of original word count
+        # Length Guardrail: Max 130-140% of original word count (Align with 30-40% longer)
         output_wc = len(re.findall(r'\w+', final_text))
         if input_wc > 0 and (output_wc / input_wc) > 1.4:
-            logger.warning(f"Length Alert: Output is {output_wc/input_wc:.2%}. Applying soft truncation.")
+            logger.warning(f"Length Alert: Output is {output_wc/input_wc:.2%}. Applying soft truncation to human limit (1.4x).")
             # Simple heuristic: Truncate at the end of the last sentence within limit
             limit = int(input_wc * 1.4)
             words = final_text.split()

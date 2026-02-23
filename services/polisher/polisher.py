@@ -11,48 +11,54 @@ except LookupError:
 
 class PolisherService:
     def __init__(self):
-        self.academic_transitions = [
-            "Moreover,", "Paradoxically,", "Intriguingly,", "Furthermore,", 
-            "In this context,", "Consequently,", "Notably,", "Specifically,",
-            "Ultimately,", "Subsequentially,"
+        self.natural_transitions = [
+            "Also,", "Plus,", "On top of that,", "Still,",
+            "That said,", "Even so,", "At the same time,",
+            "Because of this,", "In short,", "Basically,"
         ]
+        self.simple_vocab_map = {
+            "utilize": "use", "leverage": "use", "comprehensive": "full",
+            "implement": "set up", "subsequent": "next", "consequently": "so",
+            "furthermore": "also", "moreover": "and", "necessitate": "need",
+            "facilitate": "help", "optimum": "best", "initial": "first", "commence": "start", "terminate": "end", "endeavor": "try",
+            "implementation": "setup", "additional": "more", "sufficient": "enough",
+            "demonstrate": "show", "illustrate": "show", "utilization": "use"
+        }
         
     def polish(self, text: str) -> str:
         """
         Final cleanup and Deterministic Transformation to break AI signatures.
-        1. Strip AI noise
-        2. Inject Academic Transitions
-        3. Syntactic Variance Check (Burstiness)
-        4. Contraction handling
-        5. Readability normalization
         """
         logger.debug("Executing Deterministic Transformation (Polishing)...")
         
-        # 1. Strip common AI meta-commentary patterns
-        text = self._strip_ai_noise(text)
+        # 1. Vocabulary Simplification
+        text = self._simplify_vocabulary(text)
+
+        # 2. Strip Markdown-style formatting (e.g. *word*, **word**)
+        text = self._strip_markdown_leakage(text)
+
+        # 3. Inject Human Imperfections (Fragments & Conjunction starts)
+        text = self._inject_human_imperfections(text)
         
-        # 2. Inject Deterministic Transitions (Academic Tone)
-        text = self._inject_transitions(text)
-        
-        # 3. Syntactic Variance Check (Burstiness)
+        # 4. Syntactic Variance Check (Burstiness)
         text = self._ensure_syntactic_variance(text)
 
-        # 4. Strip leading leakage (e.g. "### REWRITE:", "REWRITE:", "IZED RESPONSE]")
+        # 5. Strip common AI meta-commentary patterns (FINAL PASS)
+        text = self._strip_ai_noise(text)
+
+        # 6. Strip leading leakage
         text = re.sub(r"^(###\s*REWRITE:|REWRITE:|IZED RESPONSE\]|\[.*?\])\s*", "", text, flags=re.IGNORECASE).strip()
         
-        # 5. Detect and truncate long repetitive garbage (hallucinations)
+        # 7. Detect and truncate long repetitive garbage
         if re.search(r"(\w)\1{20,}", text):
             text = re.split(r"(\w)\1{20,}", text)[0].strip()
         
-        # 6. Strip outer quotes if the model wrapped the whole response
+        # 8. Strip outer quotes
         text = text.strip()
         if (text.startswith('"') and text.endswith('"')) or (text.startswith("'") and text.endswith("'")):
             text = text[1:-1].strip()
 
-        # 7. Final Contraction Expansion (Enforcing formal tone per requirements)
-        text = self._expand_contractions(text)
-
-        # 8. Final Punctuation & Capitalization Fix
+        # 9. Final Punctuation & Capitalization Fix
         text = re.sub(r'([\.!?]\s+)([a-z])', lambda m: m.group(1) + m.group(2).upper(), text)
         
         if text and text[0].islower():
@@ -63,7 +69,135 @@ class PolisherService:
             
         return text
 
+    def _simplify_vocabulary(self, text: str) -> str:
+        """Replaces complex academic words with simpler human counterparts."""
+        for complex_word, simple_word in self.simple_vocab_map.items():
+            pattern = rf"\b{complex_word}\b"
+            text = re.sub(pattern, simple_word, text, flags=re.IGNORECASE)
+        return text
+
+    def _inject_human_imperfections(self, text: str) -> str:
+        """Adds sentence fragments at logical pauses (conjunctions)."""
+        paragraphs = text.split('\n')
+        processed_paras = []
+        
+        conjunctions = ["And", "But", "Because", "So", "Plus"]
+        # Words that are safe splitting points
+        safe_split_words = ["and", "but", "because", "so", "which", "though", "although", "while"]
+        
+        for para in paragraphs:
+            if not para.strip():
+                processed_paras.append(para)
+                continue
+                
+            sentences = nltk.sent_tokenize(para)
+            new_sentences = []
+            
+            for i, sent in enumerate(sentences):
+                # 1. Start with conjunction (20% chance, not for the first sentence)
+                if i > 0 and random.random() < 0.20:
+                    conj = random.choice(conjunctions)
+                    sent = f"{conj} {sent[0].lower()}{sent[1:]}"
+                
+                # 2. Create intentional fragment at a LOGICAL pause
+                words = sent.split()
+                if len(words) > 12 and random.random() < 0.15:
+                    # Find a safe split word in the middle third of the sentence
+                    start_idx = len(words) // 3
+                    end_idx = 2 * (len(words) // 3)
+                    
+                    split_point = -1
+                    for idx in range(start_idx, end_idx):
+                        if words[idx].lower() in safe_split_words:
+                            split_point = idx
+                            break
+                    
+                    if split_point != -1:
+                        fragment = " ".join(words[:split_point]) + "."
+                        remainder = " ".join(words[split_point:])
+                        new_sentences.append(fragment)
+                        new_sentences.append(remainder[0].upper() + remainder[1:])
+                        continue
+                
+                new_sentences.append(sent)
+            
+            processed_paras.append(" ".join(new_sentences))
+            
+        return "\n".join(processed_paras)
+
+    def _strip_markdown_leakage(self, text: str) -> str:
+        """Strips all asterisks used for emphasis/AI formatting."""
+        # Remove bold/italic markers while keeping the text inside
+        text = re.sub(r'\*+', '', text)
+        return text
+
+    def _ensure_syntactic_variance(self, text: str) -> str:
+        """Forces high contrast between micro-sentences and longer combos (Burstiness)."""
+        paragraphs = text.split('\n')
+        final_paras = []
+        
+        for para in paragraphs:
+            sentences = nltk.sent_tokenize(para)
+            if len(sentences) < 2:
+                final_paras.append(para)
+                continue
+            
+            temp_sentences = []
+            skip_next = False
+            for i in range(len(sentences)):
+                if skip_next:
+                    skip_next = False
+                    continue
+                    
+                sent = sentences[i]
+                words = sent.split()
+                
+                # 1. Break long sentences at logical points (30% chance)
+                if len(words) > 20 and random.random() < 0.3:
+                    # Look for a logical split point (comma or conjunction)
+                    logical_points = [idx for idx, w in enumerate(words) 
+                                     if 8 < idx < len(words) - 8 and (',' in w or w.lower() in ["and", "but", "because"])]
+                    
+                    if logical_points:
+                        split_idx = random.choice(logical_points) + 1
+                        part1 = " ".join(words[:split_idx])
+                        if not part1.endswith('.'): part1 += "."
+                        remainder = " ".join(words[split_idx:])
+                        temp_sentences.append(part1)
+                        temp_sentences.append(remainder[0].upper() + remainder[1:])
+                    else:
+                        temp_sentences.append(sent)
+                # 2. Fuse short sentences (15% chance)
+                elif i < len(sentences) - 1 and len(words) < 10 and random.random() < 0.15:
+                    next_sent = sentences[i+1]
+                    # Clean trailing punctuation from first part
+                    base_sent = re.sub(r'[.!?]+$', '', sent)
+                    temp_sentences.append(f"{base_sent}, and {next_sent[0].lower()}{next_sent[1:]}")
+                    skip_next = True
+                else:
+                    temp_sentences.append(sent)
+            
+            final_paras.append(" ".join(temp_sentences))
+        
+        return "\n".join(final_paras)
+
     def _strip_ai_noise(self, text: str) -> str:
+        """Aggressive multi-pass noise removal."""
+        # Pass 1: Global conversational bridge removal
+        conversational_fillers = [
+            r"(Plus\s+)?(Okay,\s+)?(here’s|here is) a (rewrite|simplified version|version) of the (provided )?text.*?[.:]",
+            r"(Plus\s+)?(Looking at|About) website optimization.*?[.:]?",
+            r"(Plus\s+)?aiming for a (genuine|straightforward|casual|easily understandable|helpful) (feel|tone)[.:]?",
+            r"(Plus\s+)?I’ve (updated|rewritten) the tone.*?[.:]?",
+            r"(Plus\s+)?Let’s (rewrite|look at) this.*?[.:]",
+            r"^Okay,\s+", # Single "Okay, " at start of line
+        ]
+        
+        for _ in range(2): # Double pass for nested noise
+            for filler in conversational_fillers:
+                text = re.sub(filler, "", text, flags=re.IGNORECASE).strip()
+
+        # Pass 2: Start/End of line patterns
         meta_patterns = [
             r"^\*?Note:\*?.*$",
             r"^\(Note:.*\)$",
@@ -71,13 +205,11 @@ class PolisherService:
             r"^Here is (the|a) rewritten text.*$",
             r"^I have rewritten the text.*$",
             r"^I can definitely help with that.*$",
-            r"^Okay,( here( is|’s))? a version.*$",
             r"^\s*Limit; use natural language\.\)\s*",
             r"^IZED RESPONSE\]\s*",
         ]
         for pattern in meta_patterns:
-            if re.match(pattern, text, re.IGNORECASE):
-                text = re.sub(pattern, "", text, count=1, flags=re.IGNORECASE).strip()
+            text = re.sub(pattern, "", text, flags=re.IGNORECASE | re.MULTILINE).strip()
         
         trailing_noise = [
             r"\*?Note:\*?\s*.*$",
@@ -87,7 +219,7 @@ class PolisherService:
             r"That's fantastic!.*$",
             r"If you require any further.*$",
             r"Glad I delivered.*$",
-            r"aiming for a (genuine|straightforward) tone.*$"
+            r"Feel free to ask.*$"
         ]
         lines = text.split('\n')
         cleaned_lines = []
@@ -95,59 +227,6 @@ class PolisherService:
             if not any(re.search(p, line, re.IGNORECASE) for p in trailing_noise):
                 cleaned_lines.append(line)
         return "\n".join(cleaned_lines).strip()
-
-    def _inject_transitions(self, text: str) -> str:
-        """Injects academic transitions to break 'robotic' sentence starts."""
-        paragraphs = text.split('\n')
-        processed_paragraphs = []
-        
-        for para in paragraphs:
-            if not para.strip():
-                processed_paragraphs.append(para)
-                continue
-            
-            sentences = nltk.sent_tokenize(para)
-            if len(sentences) > 1:
-                # Inject a transition into the second or third sentence to break flow
-                idx = random.randint(1, min(2, len(sentences) - 1))
-                transition = random.choice(self.academic_transitions)
-                
-                # Only inject if it doesn't already start with a common transition
-                if not any(sentences[idx].startswith(t) for t in self.academic_transitions):
-                    sentences[idx] = f"{transition} {sentences[idx][0].lower()}{sentences[idx][1:]}"
-            
-            processed_paragraphs.append(" ".join(sentences))
-        
-        return "\n".join(processed_paragraphs)
-
-    def _ensure_syntactic_variance(self, text: str) -> str:
-        """Analyzes sentence lengths and forces variance (Burstiness)."""
-        paragraphs = text.split('\n')
-        final_paras = []
-        
-        for para in paragraphs:
-            sentences = nltk.sent_tokenize(para)
-            if len(sentences) < 3:
-                final_paras.append(para)
-                continue
-            
-            # Check for length uniformity (robotic signature)
-            lengths = [len(s.split()) for s in sentences]
-            avg_len = sum(lengths) / len(lengths)
-            variance = sum((l - avg_len) ** 2 for l in lengths) / len(lengths)
-            
-            if variance < 10: # Too uniform
-                logger.debug("Low variance detected, forcing syntactic shift.")
-                # Merge two short consecutive sentences or split a long one
-                for i in range(len(sentences) - 1):
-                    if len(sentences[i].split()) < 10 and len(sentences[i+1].split()) < 10:
-                        sentences[i] = f"{sentences[i][:-1]}, and {sentences[i+1][0].lower()}{sentences[i+1][1:]}"
-                        sentences.pop(i+1)
-                        break
-            
-            final_paras.append(" ".join(sentences))
-        
-        return "\n".join(final_paras)
 
     def _expand_contractions(self, text: str) -> str:
         contractions = {
