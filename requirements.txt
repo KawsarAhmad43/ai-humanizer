@@ -1,0 +1,46 @@
+# Core API
+fastapi
+uvicorn
+pydantic
+pydantic-settings
+python-dotenv
+httpx
+python-multipart
+
+# Vector Database (RAG)
+qdrant-client
+
+# Caching & Queue (Optional but recommended)
+redis
+aioredis
+
+# ML / Audio / Processing
+sentence-transformers>=3.0.1
+google-generativeai
+peft>=0.12.0
+scikit-learn
+numpy
+scipy
+pandas
+nltk
+spacy
+regex
+
+# LLM & Torch
+transformers==4.51.3
+torch
+accelerate>=1.0.0
+bitsandbytes
+einops
+protobuf
+peft
+
+# Utilities
+tqdm
+loguru
+tiktoken
+
+# Visualization
+streamlit
+
+

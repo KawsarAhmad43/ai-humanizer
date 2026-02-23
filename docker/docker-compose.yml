@@ -1,0 +1,49 @@
+services:
+  api:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    container_name: ai-humanizer-api
+    ports:
+      - "7000:7000"
+    volumes:
+      - ../:/app
+      # Mount models from host to container
+      # Using the path from .env (or config defaults) requires assuming the host path matches.
+      # We map the host's download folder to the same path inside container for simplicity,
+      # as config.py uses absolute paths.
+      - /home/aiteam/Desktop/all_downloaded_models:/home/aiteam/Desktop/all_downloaded_models:ro
+      # Persist HuggingFace cache (for base model downloads)
+      - /home/aiteam/.cache/huggingface:/root/.cache/huggingface
+    env_file:
+      - ../.env
+    shm_size: '2gb'
+    environment:
+      # Overrides for Docker networking
+      - QDRANT_HOST=qdrant
+      - REDIS_URL=redis://redis:6379/0
+    depends_on:
+      - qdrant
+      - redis
+    # Enable GPU support if available (requires nvidia-container-toolkit)
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [ gpu ]
+
+  qdrant:
+    image: qdrant/qdrant:latest
+    container_name: ai-humanizer-qdrant
+    ports:
+      - "6333:6333"
+    volumes:
+      - ../qdrant_data:/qdrant/storage
+
+  redis:
+    image: redis:alpine
+    container_name: ai-humanizer-redis
+    ports:
+      - "6379:6379"
