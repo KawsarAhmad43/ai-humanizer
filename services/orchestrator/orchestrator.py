@@ -44,18 +44,33 @@ class OrchestratorService:
         final_text = readability_optimizer.optimize_readability(polished_text)
         
         # 9. GLOBAL SANITIZATION & Length Guardrail
-        # Handle all types of dashes that AI loves to over-use
+        # Handle all types of dashes
         dashes = ["—", "–", "−", "--"]
         for dash in dashes:
             final_text = final_text.replace(dash, ", ")
             
-        # Strip all asterisks and Markdown bolding
-        final_text = final_text.replace("*", "")
-        final_text = final_text.replace("_", "")
+        # Strip Markdown bolding but keep asterisks if they are at start of line (bullets)
+        lines = final_text.split('\n')
+        sanitized_lines = []
+        for line in lines:
+            # Protect bullet points and numbered lists
+            if re.match(r'^\s*([-*•]|\d+\.|\w\.)', line):
+                # Preserving the marker, only strip bolding from content
+                marker_match = re.match(r'^(\s*([-*•]|\d+\.|\w\.)\s+)(.*)$', line)
+                if marker_match:
+                    marker = marker_match.group(1)
+                    content = marker_match.group(3).replace("*", "").replace("_", "")
+                    line = f"{marker}{content}"
+            else:
+                line = line.replace("*", "").replace("_", "")
             
-        final_text = re.sub(r',\s*,', ',', final_text)
-        final_text = re.sub(r'\s+,', ',', final_text)
-        final_text = re.sub(r'\s+', ' ', final_text).strip()
+            line = re.sub(r',\s*,', ',', line)
+            line = re.sub(r'\s+,', ',', line)
+            # Remove excessive internal spaces but keep the structure
+            line = re.sub(r'[ \t]+', ' ', line).strip()
+            sanitized_lines.append(line)
+            
+        final_text = "\n".join(sanitized_lines).strip()
         
         # Length Guardrail: Max 130-140% of original word count (Align with 30-40% longer)
         output_wc = len(re.findall(r'\w+', final_text))

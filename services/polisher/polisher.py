@@ -28,44 +28,62 @@ class PolisherService:
     def polish(self, text: str) -> str:
         """
         Final cleanup and Deterministic Transformation to break AI signatures.
+        Preserves list structures (bullet points, numbered lists).
         """
         logger.debug("Executing Deterministic Transformation (Polishing)...")
         
+        lines = text.split('\n')
+        processed_lines = []
+        
+        # Regex to detect list items (bullet points or numbered lists)
+        list_pattern = r'^(\s*([-*•]|\d+\.|\w\.)\s+)(.*)$'
+        
+        for line in lines:
+            match = re.match(list_pattern, line)
+            if match:
+                marker = match.group(1)
+                content = match.group(3)
+                # Humanize the content of the list item
+                humanized_content = self._process_text_chunk(content)
+                processed_lines.append(f"{marker}{humanized_content}")
+            elif line.strip():
+                # Regular paragraph
+                processed_lines.append(self._process_text_chunk(line))
+            else:
+                # Empty line
+                processed_lines.append(line)
+                
+        return "\n".join(processed_lines)
+
+    def _process_text_chunk(self, text: str) -> str:
+        """Internal pipeline for humanizing a chunk of text."""
         # 1. Vocabulary Simplification
         text = self._simplify_vocabulary(text)
 
-        # 2. Strip Markdown-style formatting (e.g. *word*, **word**)
+        # 2. Strip Markdown-style formatting
         text = self._strip_markdown_leakage(text)
 
-        # 3. Inject Human Imperfections (Fragments & Conjunction starts)
+        # 3. Inject Human Imperfections
         text = self._inject_human_imperfections(text)
         
-        # 4. Syntactic Variance Check (Burstiness)
+        # 4. Syntactic Variance Check
         text = self._ensure_syntactic_variance(text)
 
-        # 5. Strip common AI meta-commentary patterns (FINAL PASS)
+        # 5. Strip common AI meta-commentary
         text = self._strip_ai_noise(text)
 
         # 6. Strip leading leakage
         text = re.sub(r"^(###\s*REWRITE:|REWRITE:|IZED RESPONSE\]|\[.*?\])\s*", "", text, flags=re.IGNORECASE).strip()
         
-        # 7. Detect and truncate long repetitive garbage
-        if re.search(r"(\w)\1{20,}", text):
-            text = re.split(r"(\w)\1{20,}", text)[0].strip()
-        
-        # 8. Strip outer quotes
+        # 7. Final cleanup
         text = text.strip()
         if (text.startswith('"') and text.endswith('"')) or (text.startswith("'") and text.endswith("'")):
             text = text[1:-1].strip()
 
-        # 9. Final Punctuation & Capitalization Fix
+        # 8. Punctuation/Capitalization fix
         text = re.sub(r'([\.!?]\s+)([a-z])', lambda m: m.group(1) + m.group(2).upper(), text)
-        
         if text and text[0].islower():
             text = text[0].upper() + text[1:]
-            
-        if text and text[-1] not in ".!?\"'":
-            text += "."
             
         return text
 
@@ -187,9 +205,10 @@ class PolisherService:
         conversational_fillers = [
             r"(Plus\s+)?(Okay,\s+)?(here’s|here is) a (rewrite|simplified version|version) of the (provided )?text.*?[.:]",
             r"(Plus\s+)?(Looking at|About) website optimization.*?[.:]?",
-            r"(Plus\s+)?aiming for a (genuine|straightforward|casual|easily understandable|helpful) (feel|tone)[.:]?",
+            r"(Plus\s+)?aiming for a (genuine|straightforward|casual|easily understandable|helpful) (feel|tone|style)[.:]?",
             r"(Plus\s+)?I’ve (updated|rewritten) the tone.*?[.:]?",
             r"(Plus\s+)?Let’s (rewrite|look at) this.*?[.:]",
+            r"(Plus\s+)?Because okay, here’s a rewrite.*?[.:]",
             r"^Okay,\s+", # Single "Okay, " at start of line
         ]
         

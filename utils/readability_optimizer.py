@@ -49,14 +49,36 @@ class ReadabilityOptimizer:
     def optimize_readability(self, text: str, target_grade: float = 7.5) -> str:
         """
         Adjusts text to target a specific readability grade.
-        For now, this just reports the score and performs minor adjustments.
+        Preserves list structures by processing line by line.
         """
+        lines = text.split('\n')
+        processed_lines = []
+        
+        # Regex to detect list items
+        list_pattern = r'^(\s*([-*•]|\d+\.|\w\.)\s+)(.*)$'
+        
+        for line in lines:
+            match = re.match(list_pattern, line)
+            if match:
+                marker = match.group(1)
+                content = match.group(3)
+                # Optimize the content of the list item
+                optimized_content = self._optimize_chunk(content)
+                processed_lines.append(f"{marker}{optimized_content}")
+            elif line.strip():
+                # Regular paragraph
+                processed_lines.append(self._optimize_chunk(line))
+            else:
+                processed_lines.append(line)
+                
+        return "\n".join(processed_lines)
+
+    def _optimize_chunk(self, text: str) -> str:
+        """Internal readability optimization for a text chunk."""
         current_grade = self.calculate_flesch_kincaid(text)
-        logger.info(f"Current Flesch-Kincaid Grade Level: {current_grade}")
         
         # Aggressive rule: If grade is too high (>8), split sentences
         if current_grade > 8.0:
-            logger.debug("Readability too complex. Aggressively splitting sentences.")
             sentences = re.split(r'([.!?]+)', text)
             new_sentences = []
             safe_split_words = ["and", "but", "because", "so", "which"]
@@ -67,24 +89,20 @@ class ReadabilityOptimizer:
                 words = s.split()
                 
                 if len(words) > 18:
-                    # Look for a logical split point in the middle
                     start_idx = len(words) // 4
                     end_idx = 3 * (len(words) // 4)
                     
                     split_point = -1
                     for idx in range(start_idx, end_idx):
-                        # Split at comma or conjunction
                         if ',' in words[idx] or words[idx].lower() in safe_split_words:
                             split_point = idx
                             break
                     
                     if split_point != -1:
-                        # Ensure we don't leave a trailing comma
                         part1 = " ".join(words[:split_point+1]).rstrip(',')
                         part2 = " ".join(words[split_point+1:])
                         new_sentences.append(part1 + ". " + part2[0].upper() + part2[1:] + p)
                     else:
-                        # Fallback to midpoint if no logical point found
                         mid = len(words) // 2
                         new_sentences.append(" ".join(words[:mid]) + ". " + " ".join(words[mid:]).capitalize() + p)
                 else:

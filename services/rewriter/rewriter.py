@@ -16,30 +16,35 @@ class RewriterService:
     def __init__(self):
         self.llm = LLMClient()
         
-    def chunk_text(self, text: str, max_chunk_size: int = 1000) -> list[str]:
+    def chunk_text(self, text: str, max_chunk_size: int = 1500) -> list[str]:
         """
-        Splits text into chunks of roughly max_chunk_size characters, respecting sentence boundaries.
+        Splits text into chunks, respecting paragraph and list boundaries.
+        Processes line by line to preserve structure.
         """
-        sentences = sent_tokenize(text)
+        lines = text.split('\n')
         chunks = []
         current_chunk = []
         current_length = 0
         
-        for sentence in sentences:
-            sentence = sentence.strip()
-            if len(sentence) < 3:
+        for line in lines:
+            line = line.strip()
+            if not line:
+                if current_chunk:
+                    chunks.append("\n".join(current_chunk))
+                    current_chunk = []
+                    current_length = 0
                 continue
                 
-            if current_length + len(sentence) > max_chunk_size and current_chunk:
-                chunks.append(" ".join(current_chunk))
+            if current_length + len(line) > max_chunk_size and current_chunk:
+                chunks.append("\n".join(current_chunk))
                 current_chunk = []
                 current_length = 0
             
-            current_chunk.append(sentence)
-            current_length += len(sentence)
+            current_chunk.append(line)
+            current_length += len(line)
             
         if current_chunk:
-            chunks.append(" ".join(current_chunk))
+            chunks.append("\n".join(current_chunk))
             
         return [c for c in chunks if len(c.strip()) > 5]
 
@@ -78,9 +83,8 @@ class RewriterService:
             rewritten = re.sub(r'[\u2010-\u2015\u2212]', ', ', rewritten)
             rewritten = rewritten.replace("--", ", ")
             
-            # 2. Clean extra whitespace and punctuation artifacts
-            rewritten = re.sub(r',\s*,', ',', rewritten)
-            rewritten = " ".join(rewritten.split())
+            # 2. Clean extra whitespace but PRESERVE newlines
+            rewritten = re.sub(r'[ \t]+', ' ', rewritten).strip()
             
             return rewritten if len(rewritten) > 5 else chunk
         except Exception as e:
@@ -129,12 +133,12 @@ class RewriterService:
                 # Replace dash variations
                 rewritten = re.sub(r'[\u2010-\u2015\u2212]', ', ', rewritten)
                 rewritten = rewritten.replace("--", ", ")
-                # Clean extra whitespace
-                rewritten = " ".join(rewritten.split())
+                # Clean extra whitespace but PRESERVE newlines
+                rewritten = re.sub(r'[ \t]+', ' ', rewritten).strip()
                 all_rewritten.append(rewritten)
         
-        # 4. Merge
-        final_text = " ".join(all_rewritten)
+        # 4. Merge chunks with double newline for paragraph separation
+        final_text = "\n\n".join(all_rewritten)
         return final_text
 
 rewriter_service = RewriterService()

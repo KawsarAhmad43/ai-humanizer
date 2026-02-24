@@ -13,8 +13,8 @@ class HarmonizerService:
         # Ensure space after period if missing
         text = re.sub(r'(?<=[.!?])(?=[A-Z])', ' ', text)
         
-        # 2. Remove double spaces
-        text = re.sub(r'\s+', ' ', text).strip()
+        # 2. Remove double spaces but PRESERVE newlines
+        text = re.sub(r'[ \t]+', ' ', text).strip()
         
         # 3. Check for disjointed transitions (simple heuristics)
         # e.g., if a sentence starts with lowercase (artifact of bad splitting)

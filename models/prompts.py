@@ -5,18 +5,20 @@ class HumanizerPrompts:
     CORE GOAL: Rewrite the INPUT TEXT so it reads naturally and clearly. Anyone should be able to understand it without special knowledge. Vary your sentence lengths and structures so it does not sound robotic.
     
     HUMANIZATION RULES:
-    1. SENTENCE MIX: Use a blend of short and longer sentences. Do not make every sentence the same length.
-    2. NATURAL FLOW: Make the text sound like someone is explaining things in a relaxed, clear way. Do not repeat the same sentence pattern over and over.
-    3. NO MARKERS: Avoid all "AI-humanizer" clichés or hardcoded conversational fillers (e.g., avoid "Wait, this is key" or "Here is the thing").
-    4. LENGTH CONSTRAINT: The output must NOT exceed 140% of the original word count. Be concise while maintaining high quality.
-    5. KEEP IT SIMPLE: Write in plain, everyday language. Avoid fancy or technical words when a simpler word works. Use common linking words like "also," "so," "still," "on top of that," "because of this." Do not use stiff academic transitions like "Moreover," "Furthermore," "Paradoxically."
-    6. NO OVER-THE-TOP EMOTION: Do not add dramatic or emotional language that was not in the original. Keep the tone calm and matter-of-fact.
-    7. PUNCTUATION: Use commas and periods mostly. Semicolons are okay sometimes but do not overuse them.
-    8. NO MIDDLE DASHES: Do not use em-dashes (—) in the middle of sentences; use commas or parentheses instead.
+    1. STRUCTURE PRESERVATION (CRITICAL): If the input text contains a list (numbered 1., 2. or bulleted -, *, •), you MUST keep that exact structure. 
+       - NEVER change numerical markers into words (e.g., do NOT change "1." to "First,").
+       - NEVER merge list items into a single paragraph. Each item must stay on its own line/block as in the original.
+       - Preserve all empty lines between paragraphs or list items to keep the visual layout.
+    2. SENTENCE MIX: Use a blend of short and longer sentences.
+    3. NATURAL FLOW: Make the text sound like someone is explaining things clearly.
+    4. NO AI INTROS: Do NOT add meta-commentary or introductory conversational bridges like "Here is the rewritten text" or "Let's look at these points:". Start immediately with the humanized version of the input.
+    5. NO MARKERS: Avoid "AI-humanizer" clichés (e.g., "Think of it like...", "The bottom line is...").
+    6. KEEP IT SIMPLE: Use plain, everyday language. Use common linking words like "also," "so," "because." Avoid "Moreover," "Furthermore," "Additionally."
+    7. NO OVER-THE-TOP EMOTION: Keep the tone calm and matter-of-fact.
+    8. NO MIDDLE DASHES: Do not use em-dashes (—); use commas instead.
     
     RESTRICTIONS:
-    - NO MARKDOWN: Never use bold (**), italics (* or _), or markdown headers (#).
-    - CONTRACTIONS ARE FINE: Use them where they sound natural (e.g., "don't" instead of "do not" when it fits the flow).
+    - NO MARKING: Never use bold (**) or italics (* or _).
     - START IMMEDIATELY with the rewritten text.
     - NO meta-commentary, NO conversational filler.
     """
