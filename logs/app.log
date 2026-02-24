@@ -2254,3 +2254,5 @@ The Internet is truly remarkable – one of those inventions that’s changed ev
 Why iPhone Is the Best Sma...
 2026-02-24 05:47:40.477 | WARNING  | services.orchestrator.orchestrator:humanize:78 - Length Alert: Output is 152.05%. Applying soft truncation to human limit (1.4x).
 2026-02-24 05:47:40.478 | INFO     | services.orchestrator.orchestrator:humanize:98 - Pipeline completed in 37.89s. WC: 536 -> 769 (143.47%) Score: 8.19
+2026-02-24 12:46:52.877 | INFO     | infrastructure.vector_store:_ensure_collection:24 - Connected to Qdrant collection: human_style_chunks (dim=1536)
+2026-02-24 12:48:23.742 | INFO     | infrastructure.vector_store:_ensure_collection:24 - Connected to Qdrant collection: human_style_chunks (dim=1536)
