@@ -44,18 +44,24 @@ class OrchestratorService:
         final_text = readability_optimizer.optimize_readability(polished_text)
         
         # 9. GLOBAL SANITIZATION & Length Guardrail
-        # Handle all types of dashes
-        dashes = ["—", "–", "−", "--"]
-        for dash in dashes:
-            final_text = final_text.replace(dash, ", ")
+        # Handle all types of dashes and problematic characters
+        replacement_map = {
+            "—": ", ", "–": ", ", "−": ", ", "--": ", ",
+            "!!": "!", "??": "?", "....": "...", " .": "."
+        }
+        for char, replacement in replacement_map.items():
+            final_text = final_text.replace(char, replacement)
             
         # Strip Markdown bolding but keep asterisks if they are at start of line (bullets)
         lines = final_text.split('\n')
         sanitized_lines = []
         for line in lines:
+            if not line.strip():
+                sanitized_lines.append("")
+                continue
+                
             # Protect bullet points and numbered lists
             if re.match(r'^\s*([-*•]|\d+\.|\w\.)', line):
-                # Preserving the marker, only strip bolding from content
                 marker_match = re.match(r'^(\s*([-*•]|\d+\.|\w\.)\s+)(.*)$', line)
                 if marker_match:
                     marker = marker_match.group(1)
@@ -64,10 +70,18 @@ class OrchestratorService:
             else:
                 line = line.replace("*", "").replace("_", "")
             
+            # Punctuation cleanup
             line = re.sub(r',\s*,', ',', line)
             line = re.sub(r'\s+,', ',', line)
-            # Remove excessive internal spaces but keep the structure
+            line = re.sub(r'\s+([\.!?,;:])', r'\1', line)
+            
+            # Ensure single spaces
             line = re.sub(r'[ \t]+', ' ', line).strip()
+            
+            # Capitalize first letter if needed
+            if line and line[0].islower():
+                line = line[0].upper() + line[1:]
+                
             sanitized_lines.append(line)
             
         final_text = "\n".join(sanitized_lines).strip()

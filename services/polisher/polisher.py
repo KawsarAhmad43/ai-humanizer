@@ -63,13 +63,16 @@ class PolisherService:
         # 2. Strip Markdown-style formatting
         text = self._strip_markdown_leakage(text)
 
-        # 3. Inject Human Imperfections
+        # 3. Inject Human Imperfections (Cautiously)
         text = self._inject_human_imperfections(text)
         
         # 4. Syntactic Variance Check
         text = self._ensure_syntactic_variance(text)
 
-        # 5. Strip common AI meta-commentary
+        # 5. Fix Punctuation Pitfalls (Final Cleanup)
+        text = self._fix_punctuation_pitfalls(text)
+
+        # 6. Strip common AI meta-commentary
         text = self._strip_ai_noise(text)
 
         # 6. Strip leading leakage
@@ -113,7 +116,8 @@ class PolisherService:
             
             for i, sent in enumerate(sentences):
                 # 1. Start with conjunction (20% chance, not for the first sentence)
-                if i > 0 and random.random() < 0.20:
+                # Ensure the sentence actually has content to lowercase
+                if i > 0 and len(sent.split()) > 1 and random.random() < 0.20:
                     conj = random.choice(conjunctions)
                     sent = f"{conj} {sent[0].lower()}{sent[1:]}"
                 
@@ -137,9 +141,9 @@ class PolisherService:
                         new_sentences.append(remainder[0].upper() + remainder[1:])
                         continue
                 
-                new_sentences.append(sent)
+                new_sentences.append(sent.strip())
             
-            processed_paras.append(" ".join(new_sentences))
+            processed_paras.append(" ".join(new_sentences).strip())
             
         return "\n".join(processed_paras)
 
@@ -198,6 +202,27 @@ class PolisherService:
             final_paras.append(" ".join(temp_sentences))
         
         return "\n".join(final_paras)
+
+    def _fix_punctuation_pitfalls(self, text: str) -> str:
+        """Fixes common mechanical errors in punctuation and spacing."""
+        # 1. Remove space before punctuation
+        text = re.sub(r'\s+([\.!?,;:])', r'\1', text)
+        
+        # 2. Fix double punctuation (unless ellipsis)
+        text = re.sub(r'([!?,;:])\1+', r'\1', text)
+        # Handle double periods specifically (common error)
+        text = re.sub(r'(?<!\.)\.\.(?!\.)', '.', text)
+        
+        # 3. Ensure space after punctuation (but not if it's at end of line)
+        text = re.sub(r'([\.!?,;:])([a-zA-Z])', r'\1 \2', text)
+        
+        # 4. Remove excessive spaces
+        text = re.sub(r' +', ' ', text)
+        
+        # 5. Fix common contraction spacing issues
+        text = re.sub(r"\b(it|is|do|can|won|should|would|doesn|you|they|we|that|I|let|was) ' (s|t|re|m|ve|ll)\b", r"\1'\2", text, flags=re.IGNORECASE)
+        
+        return text.strip()
 
     def _strip_ai_noise(self, text: str) -> str:
         """Aggressive multi-pass noise removal."""
