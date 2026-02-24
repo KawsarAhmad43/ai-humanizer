@@ -1,5 +1,7 @@
 import torch
 import warnings
+import asyncio
+from openai import OpenAI
 from transformers import AutoTokenizer, AutoModelForCausalLM, BitsAndBytesConfig
 from app.configs.config import settings
 from infrastructure.logging import logger
@@ -12,19 +14,22 @@ class LLMClient:
     _instance = None
     _model = None
     _tokenizer = None
+    _openai_client = None
 
     def __init__(self):
         self.model_path = settings.GEMMA_MODEL_PATH
         self.device = "cuda" if torch.cuda.is_available() else "cpu"
+        if settings.USE_OPENAI and settings.OPENAI_API_KEY:
+            self._openai_client = OpenAI(api_key=settings.OPENAI_API_KEY)
+            logger.info(f"OpenAI Client initialized with model: {settings.OPENAI_MODEL_NAME}")
         
-    def _load_if_needed(self):
+    def _load_local_if_needed(self):
         if LLMClient._model is not None:
             return
 
-        logger.info(f"Loading LLM from {self.model_path} on {self.device}...")
+        logger.info(f"Loading local fallback LLM from {self.model_path} on {self.device}...")
         
         try:
-            # Quantization config for efficiency if on GPU
             bnb_config = None
             compute_dtype = torch.bfloat16 if torch.cuda.is_bf16_supported() else torch.float16
             
@@ -47,21 +52,23 @@ class LLMClient:
                 low_cpu_mem_usage=True
             )
             
-            logger.info("LLM loaded successfully.")
+            logger.info("Local fallback LLM loaded successfully.")
             
         except Exception as e:
-            logger.error(f"Failed to load LLM: {e}")
+            logger.error(f"Failed to load local LLM: {e}")
             raise e
 
     def generate_batch(self, input_texts: list[str], context_chunks_list: list[list[str]], tones: list[str]) -> list[str]:
         """
-        Generates humanized text for a batch of inputs using RAG context.
+        Generates humanized text for a batch of inputs using OpenAI or local RAG context.
         """
-        self._load_if_needed()
-        if not input_texts:
-            return []
+        if settings.USE_OPENAI and self._openai_client:
+            return self._generate_openai_batch(input_texts, context_chunks_list, tones)
+        else:
+            return self._generate_local_batch(input_texts, context_chunks_list, tones)
 
-        formatted_prompts = []
+    def _generate_openai_batch(self, input_texts: list[str], context_chunks_list: list[list[str]], tones: list[str]) -> list[str]:
+        responses = []
         for input_text, context_chunks, tone in zip(input_texts, context_chunks_list, tones):
             # Create strategy summary from chunks
             if len(context_chunks) == 1 and context_chunks[0].startswith("Mimic"):
@@ -75,7 +82,42 @@ class LLMClient:
                 chunk=input_text
             )
             
-            # Combine system and user prompt
+            try:
+                response = self._openai_client.chat.completions.create(
+                    model=settings.OPENAI_MODEL_NAME,
+                    messages=[
+                        {"role": "system", "content": HumanizerPrompts.SYSTEM_PROMPT},
+                        {"role": "user", "content": prompt}
+                    ],
+                    temperature=settings.TEMPERATURE,
+                    max_tokens=settings.MAX_NEW_TOKENS,
+                    top_p=settings.TOP_P
+                )
+                responses.append(response.choices[0].message.content.strip())
+            except Exception as e:
+                logger.error(f"OpenAI API error: {e}. Falling back to local generation.")
+                return self._generate_local_batch(input_texts, context_chunks_list, tones)
+        
+        return responses
+
+    def _generate_local_batch(self, input_texts: list[str], context_chunks_list: list[list[str]], tones: list[str]) -> list[str]:
+        self._load_local_if_needed()
+        if not input_texts:
+            return []
+
+        formatted_prompts = []
+        for input_text, context_chunks, tone in zip(input_texts, context_chunks_list, tones):
+            if len(context_chunks) == 1 and context_chunks[0].startswith("Mimic"):
+                 strategy_summary = context_chunks[0]
+            else:
+                 strategy_summary = "Mimic the following style:\n" + "\n- ".join(context_chunks)
+
+            prompt = HumanizerPrompts.REWRITE_PROMPT.format(
+                strategy_summary=strategy_summary,
+                tone=tone,
+                chunk=input_text
+            )
+            
             messages = [
                 {"role": "system", "content": HumanizerPrompts.SYSTEM_PROMPT},
                 {"role": "user", "content": prompt}
@@ -86,16 +128,8 @@ class LLMClient:
                 add_generation_prompt=True, 
                 tokenize=False
             )
-            
-            if formatted_prompts == []: # Only log first one
-                logger.debug(f"FULL FINAL PROMPT (Batch index 0):\n{formatted_prompt}")
-                
             formatted_prompts.append(formatted_prompt)
 
-        # Tokenize batch with padding
-        if LLMClient._tokenizer.pad_token is None:
-            LLMClient._tokenizer.pad_token = LLMClient._tokenizer.eos_token
-            
         inputs = LLMClient._tokenizer(
             formatted_prompts,
             return_tensors="pt",
@@ -104,14 +138,13 @@ class LLMClient:
             max_length=2048
         ).to(LLMClient._model.device)
 
-        # 4. Tuned sampling for variability without hallucination
         with torch.no_grad():
             outputs = LLMClient._model.generate(
                 **inputs,
                 max_new_tokens=1024,
                 do_sample=True,
-                temperature=0.65, 
-                top_p=0.9,
+                temperature=settings.TEMPERATURE, 
+                top_p=settings.TOP_P,
                 repetition_penalty=1.15,
                 pad_token_id=LLMClient._tokenizer.pad_token_id,
                 eos_token_id=LLMClient._tokenizer.eos_token_id
@@ -124,16 +157,9 @@ class LLMClient:
             response = LLMClient._tokenizer.decode(generated_ids, skip_special_tokens=True)
             responses.append(response.strip())
             
-        logger.info(f"Batch processed. First response length: {len(responses[0]) if responses else 0}")
-        if responses:
-            logger.info(f"Response snippet: {responses[0][:150]}...")
-        
         return responses
 
     def generate(self, input_text: str, context_chunks: list[str], tone: str = "Natural") -> str:
-        """
-        Backward compatible single generation wrapper.
-        """
         results = self.generate_batch([input_text], [context_chunks], [tone])
         return results[0] if results else ""
 

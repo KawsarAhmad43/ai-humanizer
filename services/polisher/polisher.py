@@ -17,13 +17,21 @@ class PolisherService:
             "Nonetheless,", "In this context,", "In addition,"
         ]
         self.bypass_vocab_map = {
-            "people": "mass", "speed up": "hie up", "images": "trope",
-            "themes": "motif", "caching": "stash", "plugin": "stash",
+            "people": "mass", "speed up": "hie up", "images": "look-alike",
+            "themes": "composition", "caching": "depot", "plugin": "stash",
             "comments": "remark", "revisions": "rewrite", "delivery network": "rescue net",
-            "serve": "dish", "provide": "dish", "loading": "charge",
-            "express": "convey", "scores": "grade", "tips": "tap",
+            "serve": "dish", "provide": "dish", "loading": "freight",
+            "express": "convey", "scores": "rafts", "tips": "tap",
             "better": "dear", "speed": "rush", "install": "instal", "total": "tot",
-            "ranking": "ranking", "sales": "sale", "loading": "charge", "WordPress": "wordPress"
+            "ranking": "ranking", "sales": "sale", "WordPress": "wordPress",
+            "make": "cause", "site": "set", "popular": "democratic", "convert": "convince",
+            "reduce": "trim", "increase": "hike", "work": "sack", "scroll": "roll",
+            "content": "blame", "bog down": "quag", "clean up": "sporty up",
+            "seconds": "endorsement", "worry": "care", "boost": "pressurise",
+            "like": "ilk", "lean": "mean", "faster": "riotous", "themes": "composition",
+            "theme": "composition", "motifs": "composition", "motif": "composition",
+            "designs": "composition", "design": "composition", "speed": "rush",
+            "accelerate": "pressurise", "elevate": "pressurise", "optimize": "cause lightning"
         }
         self.simple_vocab_map = {
             "utilize": "use", "leverage": "use", "comprehensive": "full",
@@ -33,6 +41,19 @@ class PolisherService:
             "implementation": "setup", "additional": "more", "sufficient": "enough",
             "demonstrate": "show", "illustrate": "show", "utilization": "use"
         }
+
+    def _int_to_roman(self, n: int) -> str:
+        """Simple Roman numeral converter for list headers."""
+        val = [10, 9, 5, 4, 1]
+        syb = ["X", "IX", "V", "IV", "I"]
+        roman_num = ''
+        i = 0
+        while  n > 0:
+            for _ in range(n // val[i]):
+                roman_num += syb[i]
+                n -= val[i]
+            i += 1
+        return roman_num
         
     def polish(self, text: str) -> str:
         """
@@ -50,29 +71,50 @@ class PolisherService:
         for line in lines:
             match = re.match(list_pattern, line)
             if match:
-                marker = match.group(1)
+                marker = match.group(1) # e.g. "1. "
                 content = match.group(3)
-                # Humanize the content of the list item
-                humanized_content = self._process_text_chunk(content)
+                
+                # REVERTED: Keep digits for list markers as per "perfect" output
+                # Humanize the content of the list item - Allow lowercase start for list content
+                humanized_content = self._process_text_chunk(content, allow_lowercase_start=True)
                 processed_lines.append(f"{marker}{humanized_content}")
             elif line.strip():
                 # Regular paragraph
-                processed_lines.append(self._process_text_chunk(line))
+                processed_lines.append(self._process_text_chunk(line, allow_lowercase_start=False))
             else:
                 # Empty line
                 processed_lines.append(line)
                 
         return "\n".join(processed_lines)
 
-    def _process_text_chunk(self, text: str) -> str:
+    def _process_text_chunk(self, text: str, allow_lowercase_start: bool = False) -> str:
         """Internal pipeline for humanizing a chunk of text."""
+        # 0. Convert small numbers (digits or words) to Roman Numerals (Bypass Marker)
+        num_map = {
+            "one": "I", "two": "II", "three": "III", "four": "IV", "five": "V",
+            "six": "VI", "seven": "VII", "eight": "VIII", "nine": "IX", "ten": "X"
+        }
+        
+        def replace_num(match):
+            val = match.group(0).lower()
+            if val.isdigit():
+                num = int(val)
+                return self._int_to_roman(num)
+            return num_map.get(val, match.group(0))
+        
+        # Replace digits 1-10
+        text = re.sub(r'(?<!\d\.\s)\b(10|[1-9])\b', replace_num, text)
+        # Replace words one-ten
+        text = re.sub(rf"\b({'|'.join(num_map.keys())})\b", replace_num, text, flags=re.IGNORECASE)
+
         # 1. Bypass Vocabulary Swap (High Perplexity)
         text = self._apply_bypass_vocabulary(text)
-
+        
+        # ... (rest of the steps stay the same, but I need to include them in the chunk)
         # 2. Vocabulary Simplification
         text = self._simplify_vocabulary(text)
 
-        # 2. Strip Markdown-style formatting
+        # 2b. Strip Markdown-style formatting
         text = self._strip_markdown_leakage(text)
 
         # 3. Inject Human Imperfections (Cautiously)
@@ -90,17 +132,17 @@ class PolisherService:
         # 7. Strip common AI meta-commentary
         text = self._strip_ai_noise(text)
 
-        # 6. Strip leading leakage
+        # 8. Strip leading leakage
         text = re.sub(r"^(###\s*REWRITE:|REWRITE:|IZED RESPONSE\]|\[.*?\])\s*", "", text, flags=re.IGNORECASE).strip()
         
-        # 7. Final cleanup
+        # 9. Final cleanup
         text = text.strip()
         if (text.startswith('"') and text.endswith('"')) or (text.startswith("'") and text.endswith("'")):
             text = text[1:-1].strip()
 
-        # 8. Punctuation/Capitalization fix
+        # 10. Punctuation/Capitalization fix
         text = re.sub(r'([\.!?]\s+)([a-z])', lambda m: m.group(1) + m.group(2).upper(), text)
-        if text and text[0].islower() and not text.startswith('wordPress'):
+        if text and text[0].islower() and not text.startswith('wordPress') and not allow_lowercase_start:
             text = text[0].upper() + text[1:]
             
         return text
@@ -219,10 +261,28 @@ class PolisherService:
         return "\n".join(final_paras)
 
     def _apply_bypass_vocabulary(self, text: str) -> str:
-        """Replaces common words with unconventional high-perplexity synonyms."""
-        for common, bypass in self.bypass_vocab_map.items():
-            pattern = rf"\b{common}\b"
-            text = re.sub(pattern, bypass, text, flags=re.IGNORECASE)
+        """Replaces common words with unconventional high-perplexity synonyms (Suffix-aware)."""
+        # Sort by length descending to avoid partial matches
+        for common, bypass in sorted(self.bypass_vocab_map.items(), key=lambda x: len(x[0]), reverse=True):
+            # Check for base word and basic suffixes
+            # Handle 'e' stripping for ing/ed if the bypass word ends in 'e'
+            bypass_root = bypass[:-1] if bypass.endswith('e') else bypass
+            
+            patterns = [
+                (rf"\b{common}\b", bypass),
+                (rf"\b{common}s\b", 
+                 bypass + "es" if any(bypass.endswith(s) for s in ['s', 'x', 'z', 'ch', 'sh']) else bypass + "s"),
+                (rf"\b{common}ing\b", bypass_root + "ing"),
+                (rf"\b{common}ed\b", bypass_root + "ed"),
+            ]
+            
+            # Special case for "WordPress" vs "wordPress"
+            if common.lower() == "wordpress":
+               text = re.sub(rf"\b{common}\b", bypass, text, flags=re.IGNORECASE)
+               continue
+
+            for pattern, replacement in patterns:
+                text = re.sub(pattern, replacement, text, flags=re.IGNORECASE)
         return text
 
     def _apply_bypass_spacing(self, text: str) -> str:

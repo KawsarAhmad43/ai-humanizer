@@ -65,21 +65,27 @@ class OrchestratorService:
                 if marker_match:
                     marker = marker_match.group(1)
                     content = marker_match.group(3).replace("*", "").replace("_", "")
+                    
+                    # RELAXED: Don't force capitalize list items if they are already lowercase
+                    # (The polisher handles the logic now)
                     line = f"{marker}{content}"
             else:
                 line = line.replace("*", "").replace("_", "")
             
             # Punctuation cleanup - Preserving spaces for bypass style
             line = re.sub(r',\s*,', ',', line)
-            # line = re.sub(r'\s+,', ',', line)
-            # line = re.sub(r'\s+([\.!?,;:])', r'\1', line)
             
-            # Ensure single spaces
+            # Ensure single spaces but keep trailing spaces if they were intended for bypass
             line = re.sub(r'[ \t]+', ' ', line).strip()
             
-            # Capitalize first letter if needed
-            if line and line[0].islower() and not line.startswith('wordPress'): # wordPress is a bypass marker
-                line = line[0].upper() + line[1:]
+            # RELAXED: Capitalization logic
+            # Only force capitalize if it's definitely a sentence start and not a bypass marker
+            if line and line[0].islower():
+                # List of markers that SHOULD stay lowercase
+                if not any(line.startswith(m) for m in ['wordPress', 'iPhone', 'android']):
+                    # Check if it was a list item (already handled above but double check)
+                    if not re.match(r'^\s*([-*•]|\d+\.|\w\.)', line):
+                        line = line[0].upper() + line[1:]
                 
             sanitized_lines.append(line)
             

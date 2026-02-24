@@ -77,11 +77,11 @@ class RewriterService:
                 tone
             )
             
-            # Post-processing to remove AI artifacts
-            # 1. Replace all dash variations (hyphen, en, em, figure, horizontal bar) with comma/space
-            # This regex catches: - (hyphen), – (en), — (em), ‐ (hyphen), ‑ (non-breaking), ‒ (figure), — (horizontal bar)
-            rewritten = re.sub(r'[\u2010-\u2015\u2212]', ', ', rewritten)
-            rewritten = rewritten.replace("--", ", ")
+            # 1. Replace specific dash variations but PRESERVE em-dashes (—) for bypass style
+            # This regex catches: - (hyphen), – (en), ‐ (hyphen), ‑ (non-breaking), ‒ (figure)
+            # We exclude \u2014 (em-dash) and \u2015 (horizontal bar if it looks like em-dash)
+            rewritten = re.sub(r'[\u2010-\u2013\u2212]', ', ', rewritten)
+            # rewritten = rewritten.replace("--", ", ") # Let LLM decide on dash usage
             
             # 2. Clean extra whitespace but PRESERVE newlines
             rewritten = re.sub(r'[ \t]+', ' ', rewritten).strip()
@@ -130,9 +130,8 @@ class RewriterService:
             
             # Post-processing per chunk
             for rewritten in rewritten_batch:
-                # Replace dash variations
-                rewritten = re.sub(r'[\u2010-\u2015\u2212]', ', ', rewritten)
-                rewritten = rewritten.replace("--", ", ")
+                # Replace specific dash variations but PRESERVE em-dashes (—)
+                rewritten = re.sub(r'[\u2010-\u2013\u2212]', ', ', rewritten)
                 # Clean extra whitespace but PRESERVE newlines
                 rewritten = re.sub(r'[ \t]+', ' ', rewritten).strip()
                 all_rewritten.append(rewritten)

@@ -13,10 +13,12 @@ class Settings(BaseSettings):
     GEMMA_MODEL_PATH: str = os.getenv("GEMMA_MODEL_PATH", "/home/aiteam/Desktop/all_downloaded_models/gemma-3-4b-it/")
     EMBEDDING_MODEL_PATH: str = os.getenv("EMBEDDING_MODEL_PATH", "/home/aiteam/Desktop/all_downloaded_models/gme-Qwen2-VL-2B-Instruct/")
     
-    # Google API Settings
-    GOOGLE_API_KEY: str = os.getenv("GOOGLE_API_KEY", "")
-    GOOGLE_EMBEDDING_MODEL: str = os.getenv("GOOGLE_EMBEDDING_MODEL", "models/gemini-embedding-001")
+    # OpenAI Settings
+    OPENAI_API_KEY: str = os.getenv("OPENAI_API_KEY", "")
+    OPENAI_MODEL_NAME: str = os.getenv("OPENAI_MODEL_NAME", "gpt-4o")
+    USE_OPENAI: bool = os.getenv("USE_OPENAI", "true").lower() == "true"
     
+    # Google API Settings
     # Text Generation Settings
     MAX_NEW_TOKENS: int = int(os.getenv("MAX_NEW_TOKENS", 2048))
     TEMPERATURE: float = float(os.getenv("TEMPERATURE", 0.7))

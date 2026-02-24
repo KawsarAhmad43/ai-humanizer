@@ -6,6 +6,7 @@ pydantic-settings
 python-dotenv
 httpx
 python-multipart
+openai
 
 # Vector Database (RAG)
 qdrant-client
