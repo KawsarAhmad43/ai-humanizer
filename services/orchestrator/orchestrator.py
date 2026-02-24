@@ -44,9 +44,8 @@ class OrchestratorService:
         final_text = readability_optimizer.optimize_readability(polished_text)
         
         # 9. GLOBAL SANITIZATION & Length Guardrail
-        # Handle all types of dashes and problematic characters
+        # Handle problematic sequences (Preserving em-dashes for bypass)
         replacement_map = {
-            "—": ", ", "–": ", ", "−": ", ", "--": ", ",
             "!!": "!", "??": "?", "....": "...", " .": "."
         }
         for char, replacement in replacement_map.items():
@@ -70,16 +69,16 @@ class OrchestratorService:
             else:
                 line = line.replace("*", "").replace("_", "")
             
-            # Punctuation cleanup
+            # Punctuation cleanup - Preserving spaces for bypass style
             line = re.sub(r',\s*,', ',', line)
-            line = re.sub(r'\s+,', ',', line)
-            line = re.sub(r'\s+([\.!?,;:])', r'\1', line)
+            # line = re.sub(r'\s+,', ',', line)
+            # line = re.sub(r'\s+([\.!?,;:])', r'\1', line)
             
             # Ensure single spaces
             line = re.sub(r'[ \t]+', ' ', line).strip()
             
             # Capitalize first letter if needed
-            if line and line[0].islower():
+            if line and line[0].islower() and not line.startswith('wordPress'): # wordPress is a bypass marker
                 line = line[0].upper() + line[1:]
                 
             sanitized_lines.append(line)

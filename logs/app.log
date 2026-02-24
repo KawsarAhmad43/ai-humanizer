@@ -2226,3 +2226,31 @@ The Internet is truly remarkable – one of those inventions that’s changed ev
 2026-02-23 19:55:18.549 | INFO     | models.client:generate_batch:129 - Response snippet: In the 21st century, technology has fundamentally changed almost everything about our lives. It’s shifted how we work and how we connect with each oth...
 2026-02-23 19:55:18.554 | WARNING  | services.orchestrator.orchestrator:humanize:78 - Length Alert: Output is 151.80%. Applying soft truncation to human limit (1.4x).
 2026-02-23 19:55:18.555 | INFO     | services.orchestrator.orchestrator:humanize:98 - Pipeline completed in 36.55s. WC: 444 -> 635 (143.02%) Score: 10.98
+2026-02-24 05:27:18.293 | INFO     | api.routes:humanize_text:14 - Received humanize request. Text length: 2165
+2026-02-24 05:27:18.293 | INFO     | services.orchestrator.orchestrator:humanize:19 - Starting humanization pipeline...
+2026-02-24 05:27:20.061 | INFO     | services.rewriter.rewriter:rewrite_parallel:98 - Rewriting text with tone: Casual
+2026-02-24 05:27:20.061 | INFO     | services.rewriter.rewriter:rewrite_parallel:105 - Split text into 2 chunks.
+2026-02-24 05:27:54.982 | INFO     | models.client:generate_batch:127 - Batch processed. First response length: 2609
+2026-02-24 05:27:54.983 | INFO     | models.client:generate_batch:129 - Response snippet: Let’s be real – a slow WordPress site is a dead site. By 2025, people expect websites to load instantly, and Google definitely wants that too. If your...
+2026-02-24 05:27:54.987 | WARNING  | services.orchestrator.orchestrator:humanize:78 - Length Alert: Output is 163.84%. Applying soft truncation to human limit (1.4x).
+2026-02-24 05:27:54.988 | INFO     | services.orchestrator.orchestrator:humanize:98 - Pipeline completed in 36.69s. WC: 365 -> 517 (141.64%) Score: 7.76
+2026-02-24 11:34:07.023 | INFO     | infrastructure.vector_store:_ensure_collection:24 - Connected to Qdrant collection: human_style_chunks (dim=1536)
+2026-02-24 11:34:26.206 | INFO     | infrastructure.vector_store:_ensure_collection:24 - Connected to Qdrant collection: human_style_chunks (dim=1536)
+2026-02-24 05:38:47.596 | INFO     | api.routes:humanize_text:14 - Received humanize request. Text length: 2165
+2026-02-24 05:38:47.596 | INFO     | services.orchestrator.orchestrator:humanize:19 - Starting humanization pipeline...
+2026-02-24 05:38:49.356 | INFO     | services.rewriter.rewriter:rewrite_parallel:98 - Rewriting text with tone: Casual
+2026-02-24 05:38:49.356 | INFO     | services.rewriter.rewriter:rewrite_parallel:105 - Split text into 2 chunks.
+2026-02-24 05:39:24.405 | INFO     | models.client:generate_batch:127 - Batch processed. First response length: 2570
+2026-02-24 05:39:24.405 | INFO     | models.client:generate_batch:129 - Response snippet: Let’s be real – a slow WordPress site is essentially a dead site. By 2025, people expect websites to load instantly, and Google definitely wants them ...
+2026-02-24 05:39:24.410 | WARNING  | services.orchestrator.orchestrator:humanize:78 - Length Alert: Output is 160.27%. Applying soft truncation to human limit (1.4x).
+2026-02-24 05:39:24.411 | INFO     | services.orchestrator.orchestrator:humanize:98 - Pipeline completed in 36.81s. WC: 365 -> 514 (140.82%) Score: 8.47
+2026-02-24 05:47:02.591 | INFO     | api.routes:humanize_text:14 - Received humanize request. Text length: 3502
+2026-02-24 05:47:02.591 | INFO     | services.orchestrator.orchestrator:humanize:19 - Starting humanization pipeline...
+2026-02-24 05:47:05.033 | INFO     | services.rewriter.rewriter:rewrite_parallel:98 - Rewriting text with tone: Casual
+2026-02-24 05:47:05.033 | INFO     | services.rewriter.rewriter:rewrite_parallel:105 - Split text into 3 chunks.
+2026-02-24 05:47:40.471 | INFO     | models.client:generate_batch:127 - Batch processed. First response length: 1653
+2026-02-24 05:47:40.471 | INFO     | models.client:generate_batch:129 - Response snippet: Okay, here’s a rewrite of the provided text, aiming for a natural and clear voice while preserving the original structure:
+
+Why iPhone Is the Best Sma...
+2026-02-24 05:47:40.477 | WARNING  | services.orchestrator.orchestrator:humanize:78 - Length Alert: Output is 152.05%. Applying soft truncation to human limit (1.4x).
+2026-02-24 05:47:40.478 | INFO     | services.orchestrator.orchestrator:humanize:98 - Pipeline completed in 37.89s. WC: 536 -> 769 (143.47%) Score: 8.19

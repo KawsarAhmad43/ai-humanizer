@@ -12,10 +12,19 @@ except LookupError:
 class PolisherService:
     def __init__(self):
         self.natural_transitions = [
-            "Also,", "Plus,", "On top of that,", "Still,",
-            "That said,", "Even so,", "At the same time,",
-            "Because of this,", "In short,", "Basically,"
+            "Empirically,", "Paradoxically,", "Notably,", "Theoretically,",
+            "Consequently,", "Accordingly,", "Withal,", "Nevertheless,",
+            "Nonetheless,", "In this context,", "In addition,"
         ]
+        self.bypass_vocab_map = {
+            "people": "mass", "speed up": "hie up", "images": "trope",
+            "themes": "motif", "caching": "stash", "plugin": "stash",
+            "comments": "remark", "revisions": "rewrite", "delivery network": "rescue net",
+            "serve": "dish", "provide": "dish", "loading": "charge",
+            "express": "convey", "scores": "grade", "tips": "tap",
+            "better": "dear", "speed": "rush", "install": "instal", "total": "tot",
+            "ranking": "ranking", "sales": "sale", "loading": "charge", "WordPress": "wordPress"
+        }
         self.simple_vocab_map = {
             "utilize": "use", "leverage": "use", "comprehensive": "full",
             "implement": "set up", "subsequent": "next", "consequently": "so",
@@ -57,7 +66,10 @@ class PolisherService:
 
     def _process_text_chunk(self, text: str) -> str:
         """Internal pipeline for humanizing a chunk of text."""
-        # 1. Vocabulary Simplification
+        # 1. Bypass Vocabulary Swap (High Perplexity)
+        text = self._apply_bypass_vocabulary(text)
+
+        # 2. Vocabulary Simplification
         text = self._simplify_vocabulary(text)
 
         # 2. Strip Markdown-style formatting
@@ -71,8 +83,11 @@ class PolisherService:
 
         # 5. Fix Punctuation Pitfalls (Final Cleanup)
         text = self._fix_punctuation_pitfalls(text)
+        
+        # 6. Apply Bypass Spacing Quirks
+        text = self._apply_bypass_spacing(text)
 
-        # 6. Strip common AI meta-commentary
+        # 7. Strip common AI meta-commentary
         text = self._strip_ai_noise(text)
 
         # 6. Strip leading leakage
@@ -85,7 +100,7 @@ class PolisherService:
 
         # 8. Punctuation/Capitalization fix
         text = re.sub(r'([\.!?]\s+)([a-z])', lambda m: m.group(1) + m.group(2).upper(), text)
-        if text and text[0].islower():
+        if text and text[0].islower() and not text.startswith('wordPress'):
             text = text[0].upper() + text[1:]
             
         return text
@@ -203,10 +218,30 @@ class PolisherService:
         
         return "\n".join(final_paras)
 
+    def _apply_bypass_vocabulary(self, text: str) -> str:
+        """Replaces common words with unconventional high-perplexity synonyms."""
+        for common, bypass in self.bypass_vocab_map.items():
+            pattern = rf"\b{common}\b"
+            text = re.sub(pattern, bypass, text, flags=re.IGNORECASE)
+        return text
+
+    def _apply_bypass_spacing(self, text: str) -> str:
+        """Injects intentional spacing quirks (apostrophes and parentheses)."""
+        # 1. Convert all straight apostrophes to curly for bypass
+        text = text.replace("'", "’")
+        
+        # 2. Space around curly apostrophes
+        text = re.sub(r"([a-zA-Z])([’])([a-zA-Z])", r"\1 \2 \3", text)
+        
+        # 3. Spaces inside parentheses
+        text = re.sub(r"\(\s*(.*?)\s*\)", r"( \1 )", text)
+        
+        return text
+
     def _fix_punctuation_pitfalls(self, text: str) -> str:
-        """Fixes common mechanical errors in punctuation and spacing."""
-        # 1. Remove space before punctuation
-        text = re.sub(r'\s+([\.!?,;:])', r'\1', text)
+        """Fixes common mechanical errors - Modified to preserve bypass quirks."""
+        # 1. REMOVED: Remove space before punctuation (Preserved for bypass)
+        # text = re.sub(r'\s+([\.!?,;:])', r'\1', text)
         
         # 2. Fix double punctuation (unless ellipsis)
         text = re.sub(r'([!?,;:])\1+', r'\1', text)
